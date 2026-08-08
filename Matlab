@@ -1,0 +1,121 @@
+Homework Problem:
+	Determine the maximum downsampling factor a sinusoid signal so that the signal does not deform. 
+Answer: 
+Code:
+n  = 0:1000;                   %Length of sinusoid signal
+f0 = 5;                        %Initial frequency
+fs = 1000;                     %Sampling frequency
+x0 = 1;
+x  = x0*sin(2*pi*f0/fs*n);     %Sine function 
+m  = 10;                       %Downsampling factor 
+ 
+figure;
+subplot(2,1,1);               %For original signal
+plot(n,x);
+xlabel('n');
+ylabel('sin');
+title('Original Sine');
+axis tight;
+grid on
+subplot(2,1,2);               %For downsampled signal
+plot(x(1:m:end));
+xlabel('n');
+ylabel('sin');
+title('Downsampled Sine');
+axis tight;
+grid on
+Response by Matlab: When m=10.  
+ 
+When m=25
+ 
+When m=35,
+ 
+When m=50,
+ 
+When m=100
+ 
+We are calculating downsampling factor by
+DF=(Sampling frequency)/(Expected sampling frequency)
+D.F=1000/10=100
+For D.F=50 
+Expected frequency=1000/50=20>10(Nyquist Frequency)
+
+
+
+
+	Develop a code to quantize this signal for both positive and negative side.
+Answer:
+Code for the Function:
+function y = quantization(x, R, B)
+
+level = -R+R/(2^B) :R/(2^B): R-R/(2^B);     
+                                                                     
+temp = [-Inf,(level(2:end)-R/(2^(B+1))),Inf]; 
+                                                
+y = zeros (1, length(x));
+                                              
+ for i = 1:length(level) %Iterates over each quantization level. 
+
+  y = y + (x >= temp(i)).*(x < temp(i+1)).*level(i); 
+end
+end
+
+
+Code:
+n = 0:1000;                %Length of the signal
+f0 = 1;                    %Initial frequency
+fs = 1000;                 %Sampling frequency
+x0 = 1;                    %Amplitude of the signal
+x =x0*sin(2*pi*f0/fs*n);   %Sine function description
+plot(x)                    %Plotting sinusoid function
+axis tight
+y=quantization(x,1,3);     %Sending function, dynamic range,
+                           %and bit to the function to generate 
+                           %quantized signal.  
+hold on
+plot(y)                    %Plotting quantized funtion
+                           
+Response by MATLAB:
+ 
+	Draw a bar graph of quantization error for 2, 3, 4, and 5 bit ADC. Also compare their SQNR.
+Answer:
+Code for comparing quantization error:
+n = 0:1000;                %Length of the signal
+f0 = 5;                    %Initial frequency
+fs = 1000;                 %Sampling frequency
+x0 = 1;                    %Amplitude of the signal
+x =x0*sin(2*pi*f0/fs*n);   %Sine function description
+                           %Plotting sinusoid function
+x2=func(x,1,2);             
+x3=func(x,1,3);
+x4=func(x,1,4);
+x5=func(x,1,5); 
+
+err2=x2-x;                 %Quantization error calculation
+e2= mean(err2.^2)          %Quantization error power Pq
+ 
+err3=x3-x;
+e3= mean(err3.^2)
+ 
+err4=x4-x;
+e4= mean(err4.^2)
+ 
+err5=x5-x;
+e5= mean(err5.^2)
+
+bit=2:3:4:5;
+error=[e2 e3 e4 e5];
+bar(bit, error, .40,'blue');
+grid on
+xlabel('Bit')
+ylabel('Error')
+
+Response by MATLAB:
+e2 =
+    0.0046 
+e3 =
+    0.0012
+e4 =
+   3.3168e-04
+e5 = 
+   6.3989e-05
